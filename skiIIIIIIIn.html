@@ -1,0 +1,1981 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Skincare">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%234FC3F7'/><text x='50' y='55' font-size='30' text-anchor='middle' fill='white'>💧</text></svg>">
+  <title>Skincare Routine</title>
+  <style>
+    /* ===== DARK MODE SYSTEM ===== */
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #121212;
+        --card: #1E1E1E;
+        --text: #E0E0E0;
+        --gray: #2D2D2D;
+      }
+    }
+
+    :root {
+      /* LIGHT MODE DEFAULT */
+      --primary: #4FC3F7;
+      --secondary: #81C784;
+      --accent: #B39DDB;
+      --bg: #FAFAFA;
+      --card: #FFFFFF;
+      --text: #37474F;
+      --gray: #EEEEEE;
+      --success: #66BB6A;
+      --warning: #FFA726;
+      --error: #EF5350;
+      --shadow: 0 4px 12px rgba(0,0,0,0.08);
+      --shadow-lg: 0 8px 24px rgba(0,0,0,0.12);
+      --transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: var(--transition);
+    }
+
+    /* ===== NAVIGAZIONE INFERIORE ===== */
+    .bottom-nav {
+      display: flex;
+      justify-content: space-around;
+      background: var(--card);
+      padding: 12px 0;
+      border-top: 1px solid rgba(0,0,0,0.08);
+      position: sticky;
+      bottom: 0;
+      z-index: 100;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+      backdrop-filter: blur(10px);
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: none;
+      border: none;
+      font-size: 12px;
+      color: #999;
+      gap: 4px;
+      transition: var(--transition);
+    }
+
+    .nav-item.active {
+      color: var(--primary);
+      transform: scale(1.05);
+    }
+
+    .nav-icon {
+      font-size: 20px;
+      transition: var(--transition);
+    }
+
+    /* ===== SCHERMATE ===== */
+    .screen {
+      display: none;
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      padding-bottom: 80px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: var(--transition);
+    }
+
+    .screen.active {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ===== HEADER HOME ===== */
+    .home-header {
+      text-align: center;
+      margin-bottom: 20px;
+      padding: 0 16px;
+    }
+
+    .greeting {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .date {
+      color: #777;
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .toggle-am-pm {
+      display: inline-flex;
+      background: var(--gray);
+      border-radius: 16px;
+      padding: 4px;
+      margin: 16px 0;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+
+    .toggle-btn {
+      padding: 8px 20px;
+      border: none;
+      background: none;
+      font-weight: 600;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: var(--transition);
+      font-size: 15px;
+    }
+
+    .toggle-btn.active {
+      background: var(--primary);
+      color: white;
+      box-shadow: 0 2px 8px rgba(79, 195, 247, 0.4);
+    }
+
+    .routine-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--primary), #29B6F6);
+      color: white;
+      padding: 8px 20px;
+      border-radius: 20px;
+      font-weight: 700;
+      margin: 12px 0;
+      box-shadow: 0 4px 10px rgba(79, 195, 247, 0.3);
+    }
+
+    /* ===== CICLO NOTTURNO ===== */
+    .night-cycle-card {
+      background: linear-gradient(135deg, #E3F2FD, #E8F5E9);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 22px;
+      border-left: 4px solid var(--primary);
+      box-shadow: var(--shadow);
+    }
+
+    [data-theme="dark"] .night-cycle-card {
+      background: linear-gradient(135deg, #1a237e, #283593);
+      border-left: 4px solid #BBDEFB;
+    }
+
+    .night-title {
+      font-weight: 800;
+      font-size: 18px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #0a5275;
+    }
+
+    [data-theme="dark"] .night-title {
+      color: #BBDEFB;
+    }
+
+    .progress-bar {
+      height: 8px;
+      background: rgba(187, 222, 251, 0.3);
+      border-radius: 4px;
+      margin: 10px 0;
+      overflow: hidden;
+      box-shadow: inset 0 1px 2px rgba(0,0,0,0.1);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), #29B6F6);
+      background-size: 200% 100%;
+      border-radius: 4px;
+      width: 25%;
+      transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 0 5px rgba(79, 195, 247, 0.7);
+      animation: progressShine 2s ease-in-out infinite;
+    }
+
+    .progress-label {
+      font-size: 13px;
+      color: #0a5275;
+      text-align: right;
+      font-weight: 600;
+    }
+
+    [data-theme="dark"] .progress-label {
+      color: #BBDEFB;
+    }
+
+    /* ===== STEP CARD ===== */
+    .step-card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      transition: var(--transition);
+      border: 1px solid rgba(0,0,0,0.03);
+    }
+
+    .step-card:active {
+      transform: scale(0.98);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+    }
+
+    .step-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+
+    .step-card.incomplete {
+      animation: pulse 2s infinite;
+    }
+
+    .step-number {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      flex-shrink: 0;
+      box-shadow: 0 3px 8px rgba(79, 195, 247, 0.4);
+    }
+
+    [data-theme="dark"] .step-number {
+      box-shadow: 0 3px 8px rgba(79, 195, 247, 0.6);
+    }
+
+    .step-content {
+      flex: 1;
+    }
+
+    .step-category {
+      font-size: 13px;
+      color: var(--primary);
+      margin-bottom: 3px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .step-product {
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .step-note {
+      font-size: 14px;
+      color: #666;
+      margin-top: 4px;
+      font-style: italic;
+    }
+
+    [data-theme="dark"] .step-note {
+      color: #BBB;
+    }
+
+    .step-checkbox {
+      width: 32px;
+      height: 32px;
+      border: 2px solid var(--primary);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: var(--transition);
+    }
+
+    .step-checkbox.checked {
+      background: var(--success);
+      border-color: var(--success);
+      color: white;
+      transform: scale(1.1);
+      box-shadow: 0 0 10px rgba(102, 187, 106, 0.6);
+    }
+
+    /* ===== ALERT ===== */
+    .alert {
+      background: #FFF8E1;
+      border-left: 4px solid var(--warning);
+      padding: 14px 18px;
+      border-radius: 0 14px 14px 0;
+      margin: 18px 0;
+      font-size: 15px;
+      display: flex;
+      gap: 10px;
+      box-shadow: 0 2px 8px rgba(255, 167, 38, 0.2);
+    }
+
+    [data-theme="dark"] .alert {
+      background: rgba(255, 171, 64, 0.15);
+      border-left: 4px solid #FFB300;
+    }
+
+    .alert-icon {
+      font-size: 20px;
+      color: var(--warning);
+      min-width: 24px;
+      text-align: center;
+    }
+
+    /* ===== BOTTONE PRINCIPALE ===== */
+    .main-btn {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      border: none;
+      border-radius: 16px;
+      padding: 18px;
+      font-size: 17px;
+      font-weight: 700;
+      width: 100%;
+      margin-top: 20px;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(79, 195, 247, 0.4);
+      transition: var(--transition);
+      letter-spacing: 0.5px;
+    }
+
+    .main-btn:active {
+      transform: scale(0.97);
+      box-shadow: 0 4px 12px rgba(79, 195, 247, 0.6);
+    }
+
+    .main-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    /* ===== CALENDARIO ===== */
+    .calendar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      padding: 0 4px;
+    }
+
+    .month-nav {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .month-btn {
+      background: var(--card);
+      border: 1px solid rgba(0,0,0,0.08);
+      font-size: 20px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: var(--transition);
+    }
+
+    .month-btn:active {
+      transform: scale(0.9);
+      background: rgba(79, 195, 247, 0.1);
+    }
+
+    .month-year {
+      font-size: 18px;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .day-header {
+      text-align: center;
+      font-size: 13px;
+      color: var(--primary);
+      font-weight: 600;
+      padding: 8px 0;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .day-cell {
+      aspect-ratio: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      border-radius: 14px;
+      position: relative;
+      font-weight: 500;
+      transition: var(--transition);
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .day-cell.today {
+      background: var(--primary);
+      color: white;
+      border-color: rgba(255,255,255,0.3);
+      box-shadow: 0 0 12px rgba(79, 195, 247, 0.8);
+    }
+
+    .day-cell.done-am {
+      background: rgba(129, 199, 132, 0.2);
+      color: var(--secondary);
+      border-color: rgba(129, 199, 132, 0.4);
+    }
+
+    .day-cell.done-pm {
+      background: rgba(79, 195, 247, 0.2);
+      color: var(--primary);
+      border-color: rgba(79, 195, 247, 0.4);
+    }
+
+    .day-cell.done-both {
+      background: linear-gradient(135deg, rgba(129,199,132,0.3), rgba(79,195,247,0.3));
+      color: var(--text);
+      border: 1px solid rgba(0,0,0,0.1);
+    }
+
+    .night-label {
+      position: absolute;
+      top: 4px;
+      right: 6px;
+      font-size: 11px;
+      color: var(--primary);
+      font-weight: 700;
+      background: rgba(255,255,255,0.8);
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+
+    [data-theme="dark"] .night-label {
+      background: rgba(0,0,0,0.6);
+      color: #BBDEFB;
+    }
+
+    .stats-section {
+      margin-top: 26px;
+      padding: 0 4px;
+    }
+
+    .stats-title {
+      font-size: 20px;
+      margin-bottom: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .stat-cards {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      transition: var(--transition);
+    }
+
+    .stat-card:active {
+      transform: scale(0.98);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .stat-value {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .stat-label {
+      font-size: 14px;
+      color: #777;
+      font-weight: 500;
+    }
+
+    /* ===== PRODOTTI ===== */
+    .product-category {
+      margin-top: 26px;
+      padding: 0 4px;
+    }
+
+    .category-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 18px 0 12px;
+      padding-left: 6px;
+      border-left: 4px solid var(--primary);
+      color: var(--text);
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .product-card {
+      background: var(--card);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: var(--transition);
+      position: relative;
+      border: 1px solid rgba(0,0,0,0.05);
+    }
+
+    .product-card:active {
+      transform: scale(0.97);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .product-img {
+      height: 90px;
+      background: linear-gradient(135deg, var(--primary), #29B6F6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 28px;
+      font-weight: 700;
+    }
+
+    [data-theme="dark"] .product-img {
+      background: linear-gradient(135deg, #0a5275, #0288d1);
+    }
+
+    .product-info {
+      padding: 14px 10px;
+      text-align: center;
+    }
+
+    .product-name {
+      font-weight: 700;
+      font-size: 15px;
+      margin-bottom: 2px;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .product-brand {
+      font-size: 13px;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .product-tag {
+      display: inline-block;
+      background: rgba(79, 195, 247, 0.15);
+      color: var(--primary);
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 12px;
+      margin-top: 6px;
+      font-weight: 600;
+    }
+
+    .product-warning {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      font-size: 18px;
+      color: var(--warning);
+      text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    }
+
+    /* ===== ANIMAZIONI ===== */
+    @keyframes checkMark {
+      0% { transform: scale(0); opacity: 0; }
+      50% { transform: scale(1.3); opacity: 1; }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(79, 195, 247, 0.4); }
+      70% { box-shadow: 0 0 0 8px rgba(79, 195, 247, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(79, 195, 247, 0); }
+    }
+
+    @keyframes slideInUp {
+      0% { transform: translateY(20px); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+
+    @keyframes progressShine {
+      0% { background-position: -100% 0; }
+      100% { background-position: 100% 0; }
+    }
+
+    .check-animation {
+      position: absolute;
+      font-size: 24px;
+      color: var(--success);
+      animation: checkMark 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      pointer-events: none;
+      z-index: 10;
+      text-shadow: 0 0 8px rgba(102, 187, 106, 0.7);
+    }
+
+    @keyframes confetti {
+      0% { transform: translateY(0) scale(1); opacity: 1; }
+      100% { transform: translateY(100vh) scale(0); opacity: 0; }
+    }
+
+    .confetti {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 10px;
+      height: 10px;
+      background: var(--primary);
+      border-radius: 50%;
+      animation: confetti 3s ease-in;
+      z-index: 1000;
+    }
+
+    /* ===== MODAL PRODOTTO ===== */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.6);
+      display: none;
+      justify-content: flex-end;
+      align-items: stretch;
+      z-index: 1000;
+    }
+
+    .modal-content {
+      background: var(--card);
+      width: 100%;
+      max-height: 90vh;
+      border-radius: 24px 24px 0 0;
+      padding: 24px;
+      overflow-y: auto;
+      box-shadow: 0 -4px 20px rgba(0,0,0,0.2);
+      transform: translateY(100%);
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-overlay.active .modal-content {
+      transform: translateY(0);
+    }
+
+    .modal-header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .modal-icon {
+      font-size: 48px;
+      margin-bottom: 10px;
+      color: var(--primary);
+    }
+
+    .modal-title {
+      font-size: 24px;
+      font-weight: 800;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+
+    .modal-brand {
+      color: var(--primary);
+      font-weight: 600;
+      font-size: 16px;
+    }
+
+    .modal-section {
+      margin: 20px 0;
+      padding: 16px;
+      border-radius: 16px;
+      background: rgba(79, 195, 247, 0.08);
+    }
+
+    .modal-section-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-content p {
+      line-height: 1.6;
+      margin-bottom: 12px;
+      font-size: 15px;
+    }
+
+    .warning-box {
+      background: rgba(255, 167, 38, 0.15);
+      border-left: 3px solid var(--warning);
+      padding: 14px;
+      border-radius: 0 10px 10px 0;
+      margin: 16px 0;
+    }
+
+    .close-modal {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: rgba(0,0,0,0.1);
+      border: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-size: 20px;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition);
+    }
+
+    .close-modal:active {
+      background: rgba(0,0,0,0.2);
+      transform: scale(0.9);
+    }
+
+    /* ===== PULSANTI A FLOTTANTE ===== */
+    .fab {
+      position: fixed;
+      bottom: 80px;
+      right: 20px;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      border: none;
+      font-size: 24px;
+      box-shadow: 0 6px 16px rgba(79, 195, 247, 0.5);
+      z-index: 90;
+      cursor: pointer;
+      display: none;
+    }
+
+    .fab.active {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(79, 195, 247, 0.7); }
+      70% { box-shadow: 0 0 0 12px rgba(79, 195, 247, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(79, 195, 247, 0); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SCHERMATA HOME -->
+  <div id="home" class="screen active">
+    <div class="home-header">
+      <div class="greeting" id="dynamic-greeting">Buongiorno ☀️</div>
+      <div class="date" id="current-date">Martedì, 2 Dicembre 2025</div>
+      
+      <div class="toggle-am-pm">
+        <button class="toggle-btn active" id="btn-am">Mattina</button>
+        <button class="toggle-btn" id="btn-pm">Sera</button>
+      </div>
+      
+      <div class="routine-badge" id="routine-badge">Routine Giorno</div>
+    </div>
+
+    <div class="night-cycle-card" id="night-cycle-card" style="display: none;">
+      <div class="night-title" id="night-title">
+        <span>🔬</span> Notte 1: Esfoliazione (pori)
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill" style="width: 25%"></div>
+      </div>
+      <div class="progress-label" id="progress-label">1 di 4</div>
+    </div>
+
+    <div class="step-list" id="step-list">
+      <!-- Riempito da JS -->
+    </div>
+
+    <div class="alert" id="alert-box" style="display: none;">
+      <span class="alert-icon">⚠️</span>
+      <span id="alert-text">Ricorda: Usa sempre SPF domani mattina dopo Retinal</span>
+    </div>
+
+    <button class="main-btn" id="complete-btn" disabled>
+      Completa Routine AM
+    </button>
+
+    <div style="display: flex; gap: 12px; margin-top: 16px;">
+      <button class="btn" id="reset-btn" style="flex: 1; background: #f44336; color: white; border: none;">
+        🔄 Reset Tutto
+      </button>
+    </div>
+  </div>
+
+  <!-- SCHERMATA CALENDARIO -->
+  <div id="calendar" class="screen">
+    <div class="calendar-header">
+      <div class="month-nav">
+        <button class="month-btn" id="prev-month">◀</button>
+        <div class="month-year" id="current-month">Dicembre 2025</div>
+        <button class="month-btn" id="next-month">▶</button>
+      </div>
+      <div style="display: flex; gap: 12px;">
+        <div style="background: rgba(129,199,132,0.2); width: 16px; height: 16px; border-radius: 4px;"></div>
+        <div style="font-size: 13px; font-weight: 500;">PM</div>
+        <div style="background: rgba(79,195,247,0.2); width: 16px; height: 16px; border-radius: 4px; margin-left: 8px;"></div>
+        <div style="font-size: 13px; font-weight: 500;">AM</div>
+      </div>
+    </div>
+
+    <div class="calendar-grid" id="calendar-grid">
+      <!-- Riempito da JS -->
+    </div>
+
+    <div class="stats-section">
+      <div class="stats-title">📊 Le Tue Statistiche</div>
+      <div class="stat-cards">
+        <div class="stat-card">
+          <div class="stat-value" id="streak-count">7</div>
+          <div class="stat-label">Giorni Consecutivi</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="completion-rate">83%</div>
+          <div class="stat-label">Completate</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="cycles-completed">2</div>
+          <div class="stat-label">Cicli Notturni</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="spf-usage">16/20</div>
+          <div class="stat-label">SPF Utilizzati</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCHERMATA PRODOTTI -->
+  <div id="products" class="screen">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; padding: 0 4px;">
+      <h2 style="font-size: 22px; font-weight: 800;">💧 I Miei Prodotti</h2>
+      <button class="btn primary" id="add-product-btn">➕ Aggiungi Prodotto</button>
+    </div>
+    
+    <div class="product-category">
+      <div class="category-title">🧼 Detergenti</div>
+      <div class="product-grid">
+        <div class="product-card" data-product="neutrogena">
+          <div class="product-img">🧴</div>
+          <div class="product-info">
+            <div class="product-name">Neutrogena Gel</div>
+            <div class="product-brand">Neutrogena</div>
+            <div class="product-tag">Pulizia</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-category">
+      <div class="category-title">💧 Sieri</div>
+      <div class="product-grid">
+        <div class="product-card" data-product="multi-peptide">
+          <div class="product-img" style="background: linear-gradient(135deg, #4FC3F7, #29B6F6);">💧</div>
+          <div class="product-info">
+            <div class="product-name">Multi-Peptide + HA</div>
+            <div class="product-brand">The Ordinary</div>
+            <div class="product-tag">Siero</div>
+          </div>
+        </div>
+        <div class="product-card" data-product="ectoin">
+          <div class="product-img" style="background: linear-gradient(135deg, #81C784, #4CAF50);">🌿</div>
+          <div class="product-info">
+            <div class="product-name">Ectoin Booster</div>
+            <div class="product-brand">Paula's Choice</div>
+            <div class="product-tag">Booster</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-category">
+      <div class="category-title">🧴 Creme</div>
+      <div class="product-grid">
+        <div class="product-card" data-product="vichy">
+          <div class="product-img" style="background: linear-gradient(135deg, #FFA726, #FB8C00);">🧴</div>
+          <div class="product-info">
+            <div class="product-name">Vichy Liftactiv</div>
+            <div class="product-brand">Vichy</div>
+            <div class="product-tag">Idratazione</div>
+          </div>
+        </div>
+        <div class="product-card" data-product="gerovital">
+          <div class="product-img" style="background: linear-gradient(135deg, #B39DDB, #7E57C2);">🧴</div>
+          <div class="product-info">
+            <div class="product-name">Gerovital Antirid</div>
+            <div class="product-brand">Gerovital</div>
+            <div class="product-tag">Idratazione</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-category">
+      <div class="category-title">🛡️ Protezione Solare</div>
+      <div class="product-grid">
+        <div class="product-card" data-product="anthelios">
+          <div class="product-img" style="background: linear-gradient(135deg, #EF5350, #E53935);">☀️</div>
+          <div class="product-info">
+            <div class="product-name">Anthelios SPF 50+</div>
+            <div class="product-brand">La Roche-Posay</div>
+            <div class="product-tag">SPF</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-category">
+      <div class="category-title">⚠️ Attivi Speciali</div>
+      <div class="product-grid">
+        <div class="product-card" data-product="bha" style="position: relative;">
+          <div class="product-img" style="background: linear-gradient(135deg, #FFA726, #FF7043);">🔬</div>
+          <div class="product-info">
+            <div class="product-name">Porefectly Clear</div>
+            <div class="product-brand">Geek & Gorgeous</div>
+            <div class="product-tag">BHA 2%</div>
+          </div>
+          <div class="product-warning">⚠️</div>
+        </div>
+        <div class="product-card" data-product="retinal" style="position: relative;">
+          <div class="product-img" style="background: linear-gradient(135deg, #AB47BC, #8E24AA);">✨</div>
+          <div class="product-info">
+            <div class="product-name">Retinal 0.2%</div>
+            <div class="product-brand">The Ordinary</div>
+            <div class="product-tag">Retinal</div>
+          </div>
+          <div class="product-warning">⚠️</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-category" id="custom-products-category" style="display: none;">
+      <div class="category-title">⭐ Prodotti Personalizzati</div>
+      <div class="product-grid" id="custom-products-grid">
+        <!-- Riempito da JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <button class="nav-item active" data-screen="home">
+      <span class="nav-icon">🏠</span>
+      <span>Home</span>
+    </button>
+    <button class="nav-item" data-screen="calendar">
+      <span class="nav-icon">📅</span>
+      <span>Calendario</span>
+    </button>
+    <button class="nav-item" data-screen="products">
+      <span class="nav-icon">💧</span>
+      <span>Prodotti</span>
+    </button>
+  </div>
+
+  <!-- MODAL PRODOTTO -->
+  <div class="modal-overlay" id="product-modal">
+    <div class="modal-content">
+      <button class="close-modal" id="close-modal">&times;</button>
+      <div class="modal-header">
+        <div class="modal-icon" id="modal-icon">🧴</div>
+        <div class="modal-title" id="modal-title">Prodotto</div>
+        <div class="modal-brand" id="modal-brand">Brand</div>
+      </div>
+      
+      <div class="modal-section">
+        <div class="modal-section-title">📋 Informazioni</div>
+        <p id="modal-info">Categoria e utilizzo.</p>
+      </div>
+      
+      <div class="modal-section">
+        <div class="modal-section-title">💧 Dosaggio</div>
+        <p id="modal-dosage">Quantità consigliata.</p>
+      </div>
+      
+      <div class="modal-section warning-box">
+        <div class="modal-section-title">⚠️ Avvertenze</div>
+        <p id="modal-warnings">Attenzione: non combinare con...</p>
+      </div>
+      
+      <div class="modal-section">
+        <div class="modal-section-title">🧪 Ingredienti Attivi</div>
+        <p id="modal-ingredients">Lista dettagliata.</p>
+      </div>
+      
+      <div class="modal-section">
+        <div class="modal-section-title">📝 Note Personali</div>
+        <p style="font-style: italic; color: var(--primary);">Nessuna nota aggiunta.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL AGGIUNGI PRODOTTO -->
+  <div class="modal-overlay" id="add-product-modal">
+    <div class="modal-content">
+      <button class="close-modal" id="close-add-modal">&times;</button>
+      <div class="modal-header">
+        <div class="modal-icon">➕</div>
+        <div class="modal-title">Aggiungi Nuovo Prodotto</div>
+        <div class="modal-brand">Personalizzato</div>
+      </div>
+
+      <div class="modal-section">
+        <div class="modal-section-title">📝 Dettagli Prodotto</div>
+        <div style="display: grid; gap: 12px;">
+          <input type="text" id="product-name" placeholder="Nome prodotto" style="padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 16px;">
+          <input type="text" id="product-brand" placeholder="Marca" style="padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 16px;">
+          <select id="product-category" style="padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 16px;">
+            <option value="">Seleziona categoria</option>
+            <option value="Pulizia">Pulizia</option>
+            <option value="Siero">Siero</option>
+            <option value="Idratazione">Idratazione</option>
+            <option value="Protezione Solare">Protezione Solare</option>
+            <option value="Esfoliante">Esfoliante</option>
+            <option value="Trattamento">Trattamento</option>
+          </select>
+          <input type="text" id="product-icon" placeholder="Icona (es. 🧴)" style="padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 16px;">
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <div class="modal-section-title">🔄 Ciclo di Utilizzo</div>
+        <select id="product-cycle" style="padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 16px;">
+          <option value="">Seleziona ciclo</option>
+          <option value="am">Routine Giorno (AM)</option>
+          <option value="pm1">Notte 1: Esfoliazione</option>
+          <option value="pm2">Notte 2: Rinnovo</option>
+          <option value="pm3">Notte 3: Riparazione</option>
+          <option value="pm4">Notte 4: Riparazione</option>
+        </select>
+      </div>
+
+      <div class="modal-section">
+        <div class="modal-section-title">💧 Dosaggio e Note</div>
+        <textarea id="product-dosage" placeholder="Dosaggio consigliato" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 16px; min-height: 60px;"></textarea>
+        <textarea id="product-notes" placeholder="Note aggiuntive" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 16px; min-height: 60px; margin-top: 8px;"></textarea>
+      </div>
+
+      <div style="display: flex; gap: 12px; margin-top: 20px;">
+        <button class="btn" id="cancel-add-product" style="flex: 1;">Annulla</button>
+        <button class="btn primary" id="save-add-product" style="flex: 1;">Salva Prodotto</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PULSANTE FLOTTANTE PER COMPLETAMENTO VELOCE -->
+  <button class="fab" id="fab-complete">✓</button>
+
+  <script>
+    // ===== CONFIGURAZIONE =====
+    const NIGHT_ROUTINES = {
+      1: {
+        name: "Notte 1: Esfoliazione (pori)",
+        icon: "🔬",
+        steps: [
+          { cat: "Pulizia", product: "Neutrogena Gel", note: "" },
+          { cat: "Attivo", product: "Porefectly Clear 2% BHA", note: "Su pelle asciutta, evitare occhi e labbra" },
+          { cat: "Idratazione", product: "Vichy Liftactiv Crema", note: "" }
+        ],
+        alert: "❗ Ricorda: Domani mattina applica SPF 50+ dopo l'uso di BHA",
+        ingredients: "Acido Salicilico 2%, Niacinamide"
+      },
+      2: {
+        name: "Notte 2: Rinnovo (anti-rughe)",
+        icon: "✨",
+        steps: [
+          { cat: "Pulizia", product: "Neutrogena Gel", note: "" },
+          { cat: "Attivo", product: "Retinal 0.2% Emulsion", note: "Iniziare con 1-2 sere/settimana" },
+          { cat: "Idratazione", product: "Vichy Liftactiv Crema", note: "" }
+        ],
+        alert: "❗ Ricorda: Domani mattina applica SPF 50+ dopo l'uso di Retinal",
+        ingredients: "Retinaldeide 0.2%, Squalane"
+      },
+      3: {
+        name: "Notte 3: Riparazione",
+        icon: "🛡️",
+        steps: [
+          { cat: "Pulizia", product: "Neutrogena Gel", note: "" },
+          { cat: "Siero", product: "Multi-Peptide + HA", note: "4 gocce" },
+          { cat: "Booster", product: "Ectoin Booster", note: "2-3 gocce, mescolare con siero" },
+          { cat: "Idratazione", product: "Gerovital Crema Antirid", note: "" }
+        ],
+        ingredients: "Matrixyl 3000, Ectoin 7%, Acido Ialuronico"
+      },
+      4: {
+        name: "Notte 4: Riparazione",
+        icon: "🛡️",
+        steps: [
+          { cat: "Pulizia", product: "Neutrogena Gel", note: "" },
+          { cat: "Siero", product: "Multi-Peptide + HA", note: "4 gocce" },
+          { cat: "Booster", product: "Ectoin Booster", note: "2-3 gocce, mescolare con siero" },
+          { cat: "Idratazione", product: "Gerovital Crema Antirid", note: "" }
+        ],
+        ingredients: "Matrixyl 3000, Ectoin 7%, Acido Ialuronico"
+      }
+    };
+
+    const AM_ROUTINE = {
+      name: "Routine Giorno",
+      steps: [
+        { cat: "Pulizia", product: "Neutrogena Gel", note: "" },
+        { cat: "Siero", product: "Multi-Peptide + HA", note: "4 gocce" },
+        { cat: "Idratazione", product: "Vichy Liftactiv o Gerovital", note: "" },
+        { cat: "SPF", product: "Anthelios SPF 50+", note: "Obbligatorio, anche in inverno!" }
+      ],
+      ingredients: "Avobenzone, Octocrylene, Glicerina"
+    };
+
+    const PRODUCT_DETAILS = {
+      "neutrogena": {
+        name: "Neutrogena Gel",
+        brand: "Neutrogena",
+        icon: "🧴",
+        category: "Pulizia",
+        info: "Gel detergente senza sapone, ideale per pelli normali e miste",
+        dosage: "Applicare su viso umido, massaggiare e risciacquare",
+        warnings: "Evitare il contatto con gli occhi",
+        ingredients: "Acqua, Glicerina, Sodium Laureth Sulfate, Cocamidopropyl Betaine"
+      },
+      "multi-peptide": {
+        name: "Multi-Peptide + HA Serum",
+        brand: "The Ordinary",
+        icon: "💧",
+        category: "Siero",
+        info: "Siero multi-peptidico con acido ialuronico per idratazione intensa",
+        dosage: "4 gocce su viso asciutto, mattina e sera",
+        warnings: "Non usare con esfolianti chimici forti",
+        ingredients: "Acido Ialuronico, Matrixyl 3000, Argireline, Syn-Ake"
+      },
+      "ectoin": {
+        name: "7% Ectoin Booster",
+        brand: "Paula's Choice",
+        icon: "🌿",
+        category: "Booster",
+        info: "Potente riparatore della barriera cutanea, riduce rossori e disidratazione",
+        dosage: "2-3 gocce, mescolare con il siero o applicare separatamente",
+        warnings: "Compatibile con quasi tutti gli attivi",
+        ingredients: "Ectoin 7%, Pantenolo, Allantoina"
+      },
+      "vichy": {
+        name: "Liftactiv Crema",
+        brand: "Vichy",
+        icon: "🧴",
+        category: "Idratazione",
+        info: "Crema anti-rughe con Rhamnose e Peptidi",
+        dosage: "Quantità pari a un pisello, massaggiare su viso e collo",
+        warnings: "Testare su piccola area prima dell'uso completo",
+        ingredients: "Rhamnose, Adenosina, Burro di Karité, Glicerina"
+      },
+      "gerovital": {
+        name: "Crema Antirid",
+        brand: "Gerovital",
+        icon: "🧴",
+        category: "Idratazione",
+        info: "Formula leggera con Coenzima Q10 per ridurre rughe e segni dell'età",
+        dosage: "Applicare la sera dopo i sieri",
+        warnings: "Non utilizzare in gravidanza",
+        ingredients: "Coenzima Q10, Vitamina E, Acido Ialuronico, Estratto di Soia"
+      },
+      "anthelios": {
+        name: "Anthelios SPF 50+",
+        brand: "La Roche-Posay",
+        icon: "☀️",
+        category: "Protezione Solare",
+        info: "Protezione ad ampio spettro, resistente all'acqua e non comedogenica",
+        dosage: "Mezzo cucchiaino per il viso, riapplicare ogni 2 ore",
+        warnings: "❗ Obbligatorio il giorno dopo BHA o Retinal!",
+        ingredients: "Avobenzone 3%, Octisalate 5%, Mexoryl XL, Acqua Termale La Roche-Posay"
+      },
+      "bha": {
+        name: "Porefectly Clear 2% BHA",
+        brand: "Geek & Gorgeous",
+        icon: "🔬",
+        category: "Esfoliante",
+        info: "Esfoliante delicato per pori ostruiti e pelle impura",
+        dosage: "Applicare su pelle ASCIUTTA, lasciare agire 20 minuti prima della crema",
+        warnings: "🚫 Non usare con Retinal. Massimo 2x/settimana in inverno",
+        ingredients: "Acido Salicilico 2%, Niacinamide, Camomilla"
+      },
+      "retinal": {
+        name: "Retinal 0.2% Emulsion",
+        brand: "The Ordinary",
+        icon: "✨",
+        category: "Rinnovo Cellulare",
+        info: "Potente alternativa al retinolo, stimola il rinnovo cellulare",
+        dosage: "2-3 gocce su pelle asciutta, iniziare 1-2 sere/settimana",
+        warnings: "🚫 Non usare con BHA/AHA. Obbligatorio SPF 50+ il giorno dopo!",
+        ingredients: "Retinaldeide 0.2%, Squalane, Burro di Karité"
+      }
+    };
+
+    // ===== STATI =====
+    let currentMode = 'am'; // 'am' o 'pm'
+    let currentNight = 1;   // 1-4
+    let completedSteps = {};
+    let lastCompletedNight = 0;
+    let todayDate = new Date();
+    let currentMonth = todayDate.getMonth();
+    let currentYear = todayDate.getFullYear();
+    let customProducts = {}; // {id: {name, brand, category, icon, cycle, dosage, notes}}
+    let customRoutines = {am: [], pm1: [], pm2: [], pm3: [], pm4: []}; // array of steps
+    let calendar = {}; // {date: {am: true/false, pm: true/false, night: number}}
+    
+    // ===== NOTIFICHE =====
+    function requestNotificationPermission() {
+      if ('Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission();
+      }
+    }
+
+    function showNotification(title, body, icon = '💧') {
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification(title, {
+          body: body,
+          icon: `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%234FC3F7'/><text x='50' y='55' font-size='30' text-anchor='middle' fill='white'>${icon}</text></svg>`,
+          badge: `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%234FC3F7'/><text x='50' y='55' font-size='30' text-anchor='middle' fill='white'>${icon}</text></svg>`
+        });
+      }
+    }
+
+    function scheduleDailyReminders() {
+      // Promemoria mattutino alle 8:00
+      const now = new Date();
+      const morningReminder = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 8, 0, 0);
+      if (morningReminder < now) {
+        morningReminder.setDate(morningReminder.getDate() + 1);
+      }
+      const morningDelay = morningReminder - now;
+      setTimeout(() => {
+        showNotification('💧 Routine Mattutina', 'È ora della tua skincare routine del mattino!', '☀️');
+        // Ripeti ogni 24 ore
+        setInterval(() => {
+          showNotification('💧 Routine Mattutina', 'È ora della tua skincare routine del mattino!', '☀️');
+        }, 24 * 60 * 60 * 1000);
+      }, morningDelay);
+
+      // Promemoria serale alle 20:00
+      const eveningReminder = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 20, 0, 0);
+      if (eveningReminder < now) {
+        eveningReminder.setDate(eveningReminder.getDate() + 1);
+      }
+      const eveningDelay = eveningReminder - now;
+      setTimeout(() => {
+        showNotification('🌙 Routine Serale', 'È ora della tua skincare routine della sera!', '🌙');
+        // Ripeti ogni 24 ore
+        setInterval(() => {
+          showNotification('🌙 Routine Serale', 'È ora della tua skincare routine della sera!', '🌙');
+        }, 24 * 60 * 60 * 1000);
+      }, eveningDelay);
+    }
+
+    function scheduleSPFReminder() {
+      // Promemoria SPF dopo 12 ore dall'uso di Retinal
+      setTimeout(() => {
+        showNotification('🛡️ Ricorda SPF!', 'Hai usato Retinal ieri sera. Applica la protezione solare oggi!', '☀️');
+      }, 12 * 60 * 60 * 1000); // 12 ore
+    }
+
+    // ===== UTILITIES =====
+    function getDayName(date) {
+      const days = ['Domenica', 'Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato'];
+      return days[date.getDay()];
+    }
+
+    function getMonthName(monthIndex) {
+      const months = ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 
+                     'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'];
+      return months[monthIndex];
+    }
+
+    function formatItalianDate(date) {
+      return `${getDayName(date)}, ${date.getDate()} ${getMonthName(date.getMonth())} ${date.getFullYear()}`;
+    }
+
+    function showConfetti() {
+      for (let i = 0; i < 100; i++) {
+        const confetti = document.createElement('div');
+        confetti.className = 'confetti';
+        confetti.style.left = `${Math.random() * 100}%`;
+        confetti.style.backgroundColor = `hsl(${Math.random() * 360}, 70%, 60%)`;
+        confetti.style.animationDelay = `${Math.random() * 3}s`;
+        confetti.style.animationDuration = `${2 + Math.random() * 2}s`;
+        document.body.appendChild(confetti);
+        
+        setTimeout(() => {
+          confetti.remove();
+        }, 3000);
+      }
+    }
+
+    // ===== CARICAMENTO DATI SALVATI =====
+    function loadSavedData() {
+      const saved = localStorage.getItem('skincareData');
+      if (saved) {
+        try {
+          const data = JSON.parse(saved);
+          const todayStr = todayDate.toDateString();
+
+          // Ripristina stato se è oggi
+          if (data.lastDate === todayStr) {
+            currentMode = data.currentMode || 'am';
+            currentNight = data.currentNight || 1;
+            completedSteps = data.completedSteps || {};
+            lastCompletedNight = data.lastCompletedNight || 0;
+          }
+
+          // Carica prodotti personalizzati
+          customProducts = data.customProducts || {};
+          customRoutines = data.customRoutines || {am: [], pm1: [], pm2: [], pm3: [], pm4: []};
+          calendar = data.calendar || {};
+
+          // Inizializza calendario
+          if (!data.calendar) {
+            data.calendar = {};
+          }
+
+          // Calcola statistiche
+          calculateStats(data.calendar);
+        } catch (e) {
+          console.error('Errore caricamento dati:', e);
+        }
+      }
+    }
+
+    function saveData() {
+      const data = {
+        lastDate: todayDate.toDateString(),
+        currentMode,
+        currentNight,
+        completedSteps,
+        lastCompletedNight,
+        customProducts,
+        customRoutines,
+        calendar
+      };
+      localStorage.setItem('skincareData', JSON.stringify(data));
+    }
+
+    function calculateStats(calendar) {
+      const dates = Object.keys(calendar).sort((a, b) => new Date(a) - new Date(b));
+      let streak = 0;
+      let totalDays = dates.length;
+      let completedDays = 0;
+      let maxNight = 0;
+      let spfDays = 0;
+
+      // Calcola streak (giorni consecutivi completi)
+      for (let i = dates.length - 1; i >= 0; i--) {
+        const day = calendar[dates[i]];
+        if (day.am && day.pm) {
+          streak++;
+          completedDays++;
+          spfDays++;
+          if (day.night > maxNight) maxNight = day.night;
+        } else if (day.am) {
+          completedDays++;
+          spfDays++;
+        } else {
+          break; // Interrompi streak
+        }
+      }
+
+      // Completion rate
+      const completionRate = totalDays > 0 ? Math.round((completedDays / totalDays) * 100) : 0;
+
+      document.getElementById('streak-count').textContent = streak;
+      document.getElementById('completion-rate').textContent = `${completionRate}%`;
+      document.getElementById('cycles-completed').textContent = maxNight;
+      document.getElementById('spf-usage').textContent = `${spfDays}/${totalDays}`;
+    }
+
+    // ===== RENDER =====
+    function renderDynamicGreeting() {
+      const hour = todayDate.getHours();
+      const greetingElement = document.getElementById('dynamic-greeting');
+      
+      if (hour < 12) {
+        greetingElement.innerHTML = 'Buongiorno ☀️';
+      } else if (hour < 18) {
+        greetingElement.innerHTML = 'Buon pomeriggio 🌤️';
+      } else {
+        greetingElement.innerHTML = 'Buonasera 🌙';
+      }
+    }
+
+    function renderCurrentDate() {
+      document.getElementById('current-date').textContent = formatItalianDate(todayDate);
+    }
+
+    function renderSteps() {
+      const list = document.getElementById('step-list');
+      const routine = currentMode === 'am' ? AM_ROUTINE : NIGHT_ROUTINES[currentNight];
+      const customKey = currentMode === 'am' ? 'am' : `pm${currentNight}`;
+      const customSteps = customRoutines[customKey] || [];
+
+      let html = '';
+      let stepIndex = 0;
+
+      // Step originali
+      routine.steps.forEach((step, i) => {
+        const stepId = `${currentMode}-${stepIndex+1}`;
+        const isChecked = completedSteps[stepId] || false;
+        const delay = stepIndex * 0.1;
+        html += `
+          <div class="step-card ${!isChecked ? 'incomplete' : ''}" data-step="${stepId}" style="animation: slideInUp 0.5s ease-out ${delay}s both;">
+            <div class="step-number">${stepIndex+1}</div>
+            <div class="step-content">
+              <div class="step-category">${step.cat}</div>
+              <div class="step-product">${step.product}</div>
+              ${step.note ? `<div class="step-note">${step.note}</div>` : ''}
+            </div>
+            <div class="step-checkbox ${isChecked ? 'checked' : ''}">
+              ${isChecked ? '✓' : ''}
+            </div>
+          </div>
+        `;
+        stepIndex++;
+      });
+
+      // Step personalizzati
+      customSteps.forEach((step, i) => {
+        const stepId = `${currentMode}-custom-${i+1}`;
+        const isChecked = completedSteps[stepId] || false;
+        const delay = stepIndex * 0.1;
+        html += `
+          <div class="step-card ${!isChecked ? 'incomplete' : ''}" data-step="${stepId}" style="animation: slideInUp 0.5s ease-out ${delay}s both;">
+            <div class="step-number">${stepIndex+1}</div>
+            <div class="step-content">
+              <div class="step-category">${step.cat}</div>
+              <div class="step-product">${step.product}</div>
+              ${step.note ? `<div class="step-note">${step.note}</div>` : ''}
+            </div>
+            <div class="step-checkbox ${isChecked ? 'checked' : ''}">
+              ${isChecked ? '✓' : ''}
+            </div>
+          </div>
+        `;
+        stepIndex++;
+      });
+
+      list.innerHTML = html;
+
+      updateCompleteButton();
+      updateFabButton();
+    }
+
+    function renderNightCycle() {
+      const card = document.getElementById('night-cycle-card');
+      const fill = document.getElementById('progress-fill');
+      const title = document.getElementById('night-title');
+      const label = document.getElementById('progress-label');
+      const badge = document.getElementById('routine-badge');
+      
+      if (currentMode === 'pm') {
+        card.style.display = 'block';
+        const routine = NIGHT_ROUTINES[currentNight];
+        title.innerHTML = `<span>${routine.icon}</span> ${routine.name}`;
+        fill.style.width = `${currentNight * 25}%`;
+        label.textContent = `${currentNight} di 4`;
+        badge.textContent = `Notte ${currentNight}`;
+        badge.style.background = 'linear-gradient(135deg, #4FC3F7, #29B6F6)';
+        
+        // Mostra alert se necessario
+        const alertBox = document.getElementById('alert-box');
+        const alertText = document.getElementById('alert-text');
+        if (routine.alert) {
+          alertText.innerHTML = routine.alert;
+          alertBox.style.display = 'flex';
+        } else {
+          alertBox.style.display = 'none';
+        }
+      } else {
+        card.style.display = 'none';
+        document.getElementById('alert-box').style.display = 'none';
+        badge.textContent = 'Routine Giorno';
+        badge.style.background = 'linear-gradient(135deg, #4FC3F7, #29B6F6)';
+      }
+    }
+
+    function renderCalendar() {
+      const grid = document.getElementById('calendar-grid');
+      grid.innerHTML = '';
+      
+      // Headers giorni
+      ['L', 'M', 'M', 'G', 'V', 'S', 'D'].forEach(day => {
+        const el = document.createElement('div');
+        el.className = 'day-header';
+        el.textContent = day;
+        grid.appendChild(el);
+      });
+      
+      // Ottieni primo giorno del mese
+      const firstDay = new Date(currentYear, currentMonth, 1);
+      const startDay = firstDay.getDay() || 7; // Domenica = 0 -> 7
+      
+      // Cella vuote prima del primo giorno
+      for (let i = 1; i < startDay; i++) {
+        const el = document.createElement('div');
+        grid.appendChild(el);
+      }
+      
+      // Giorni del mese
+      const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+      for (let day = 1; day <= daysInMonth; day++) {
+        const date = new Date(currentYear, currentMonth, day);
+        const el = document.createElement('div');
+        el.className = 'day-cell';
+        
+        // Oggi
+        if (date.toDateString() === todayDate.toDateString()) {
+          el.classList.add('today');
+        }
+        
+        // Stato completamento
+        const dayData = calendar[date.toDateString()];
+        if (dayData) {
+          if (dayData.am && dayData.pm) el.classList.add('done-both');
+          else if (dayData.am) el.classList.add('done-am');
+          else if (dayData.pm) el.classList.add('done-pm');
+
+          // Etichetta ciclo notturno
+          if (dayData.night > 0) {
+            el.innerHTML += `<span class="night-label">${dayData.night}</span>`;
+          }
+        }
+
+        // Numero giorno
+        el.innerHTML = `<span class="day-number">${day}</span>` + el.innerHTML;
+        
+        grid.appendChild(el);
+      }
+      
+      // Aggiorna intestazione mese
+      document.getElementById('current-month').textContent = `${getMonthName(currentMonth)} ${currentYear}`;
+    }
+
+    function renderProductModal(productId) {
+      let product = PRODUCT_DETAILS[productId];
+      if (!product) {
+        product = customProducts[productId];
+      }
+      if (!product) return;
+
+      document.getElementById('modal-icon').textContent = product.icon;
+      document.getElementById('modal-title').textContent = product.name;
+      document.getElementById('modal-brand').textContent = product.brand || 'Personalizzato';
+      document.getElementById('modal-info').textContent = `${product.category} - Ciclo: ${product.cycle}`;
+      document.getElementById('modal-dosage').textContent = product.dosage || 'Da definire';
+      document.getElementById('modal-warnings').innerHTML = product.warnings ? `<strong>Attenzione:</strong> ${product.warnings}` : 'Nessuna avvertenza';
+      document.getElementById('modal-ingredients').textContent = product.ingredients || 'Non specificato';
+
+      // Mostra modal
+      document.getElementById('product-modal').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function renderCustomProducts() {
+      const category = document.getElementById('custom-products-category');
+      const grid = document.getElementById('custom-products-grid');
+
+      if (Object.keys(customProducts).length === 0) {
+        category.style.display = 'none';
+        return;
+      }
+
+      category.style.display = 'block';
+      let html = '';
+
+      Object.keys(customProducts).forEach(id => {
+        const product = customProducts[id];
+        html += `
+          <div class="product-card" data-product="${id}">
+            <div class="product-img" style="background: linear-gradient(135deg, #4FC3F7, #81C784);">${product.icon}</div>
+            <div class="product-info">
+              <div class="product-name">${product.name}</div>
+              <div class="product-brand">${product.brand || 'Personalizzato'}</div>
+              <div class="product-tag">${product.category}</div>
+            </div>
+          </div>
+        `;
+      });
+
+      grid.innerHTML = html;
+    }
+
+    function updateCompleteButton() {
+      const btn = document.getElementById('complete-btn');
+      const routine = currentMode === 'am' ? AM_ROUTINE : NIGHT_ROUTINES[currentNight];
+      const customKey = currentMode === 'am' ? 'am' : `pm${currentNight}`;
+      const customSteps = customRoutines[customKey] || [];
+
+      const originalDone = routine.steps.every((_, i) => completedSteps[`${currentMode}-${i+1}`]);
+      const customDone = customSteps.every((_, i) => completedSteps[`${currentMode}-custom-${i+1}`]);
+      const allDone = originalDone && customDone;
+
+      btn.textContent = currentMode === 'am'
+        ? '✅ Completa Routine AM'
+        : `✅ Completa e Avanza a Notte ${(currentNight % 4) + 1}`;
+      btn.disabled = !allDone;
+    }
+
+    function updateFabButton() {
+      const fab = document.getElementById('fab-complete');
+      const routine = currentMode === 'am' ? AM_ROUTINE : NIGHT_ROUTINES[currentNight];
+      const customKey = currentMode === 'am' ? 'am' : `pm${currentNight}`;
+      const customSteps = customRoutines[customKey] || [];
+
+      const originalDone = routine.steps.every((_, i) => completedSteps[`${currentMode}-${i+1}`]);
+      const customDone = customSteps.every((_, i) => completedSteps[`${currentMode}-custom-${i+1}`]);
+      const allDone = originalDone && customDone;
+
+      fab.classList.toggle('active', allDone && currentMode === 'pm');
+    }
+
+    function showCheckAnimation(el) {
+      const rect = el.getBoundingClientRect();
+      const span = document.createElement('span');
+      span.className = 'check-animation';
+      span.textContent = '✓';
+      span.style.left = `${rect.left + rect.width / 2 - 12}px`;
+      span.style.top = `${rect.top + rect.height / 2 - 12}px`;
+      document.body.appendChild(span);
+      
+      setTimeout(() => {
+        span.remove();
+      }, 600);
+    }
+
+    // ===== INIT =====
+    document.addEventListener('DOMContentLoaded', () => {
+      // Imposta tema in base al sistema
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+      
+      // Carica dati salvati
+      loadSavedData();
+      
+      // Richiedi permessi notifiche e programma promemoria
+      requestNotificationPermission();
+      scheduleDailyReminders();
+
+      // Render iniziale
+      renderDynamicGreeting();
+      renderCurrentDate();
+      renderSteps();
+      renderNightCycle();
+      renderCalendar();
+      renderCustomProducts();
+      
+      // Eventi toggle AM/PM
+      document.getElementById('btn-am').addEventListener('click', () => {
+        document.getElementById('btn-am').classList.add('active');
+        document.getElementById('btn-pm').classList.remove('active');
+        currentMode = 'am';
+        renderSteps();
+        renderNightCycle();
+        saveData();
+      });
+
+      document.getElementById('btn-pm').addEventListener('click', () => {
+        document.getElementById('btn-pm').classList.add('active');
+        document.getElementById('btn-am').classList.remove('active');
+        currentMode = 'pm';
+        renderSteps();
+        renderNightCycle();
+        saveData();
+      });
+
+      // Evento reset
+      document.getElementById('reset-btn').addEventListener('click', () => {
+        if (confirm('Sei sicuro di voler resettare tutto? Tutti i dati verranno persi.')) {
+          localStorage.clear();
+          location.reload();
+        }
+      });
+
+      // Eventi aggiungi prodotto
+      document.getElementById('add-product-btn').addEventListener('click', () => {
+        document.getElementById('add-product-modal').classList.add('active');
+        document.body.style.overflow = 'hidden';
+      });
+
+      document.getElementById('close-add-modal').addEventListener('click', () => {
+        document.getElementById('add-product-modal').classList.remove('active');
+        document.body.style.overflow = 'auto';
+      });
+
+      document.getElementById('cancel-add-product').addEventListener('click', () => {
+        document.getElementById('add-product-modal').classList.remove('active');
+        document.body.style.overflow = 'auto';
+      });
+
+      document.getElementById('save-add-product').addEventListener('click', () => {
+        const name = document.getElementById('product-name').value.trim();
+        const brand = document.getElementById('product-brand').value.trim();
+        const category = document.getElementById('product-category').value;
+        const icon = document.getElementById('product-icon').value.trim() || '🧴';
+        const cycle = document.getElementById('product-cycle').value;
+        const dosage = document.getElementById('product-dosage').value.trim();
+        const notes = document.getElementById('product-notes').value.trim();
+
+        if (!name || !category || !cycle) {
+          alert('Compila tutti i campi obbligatori.');
+          return;
+        }
+
+        const productId = 'custom-' + Date.now();
+        customProducts[productId] = { name, brand, category, icon, cycle, dosage, notes };
+
+        const step = {
+          cat: category,
+          product: name,
+          note: dosage + (notes ? ' - ' + notes : '')
+        };
+
+        if (cycle === 'am') {
+          customRoutines.am.push(step);
+        } else {
+          const nightNum = cycle.replace('pm', '');
+          customRoutines[`pm${nightNum}`].push(step);
+        }
+
+        saveData();
+        renderSteps();
+        renderProducts();
+
+        // Chiudi modal e reset form
+        document.getElementById('add-product-modal').classList.remove('active');
+        document.body.style.overflow = 'auto';
+        document.getElementById('product-name').value = '';
+        document.getElementById('product-brand').value = '';
+        document.getElementById('product-category').value = '';
+        document.getElementById('product-icon').value = '';
+        document.getElementById('product-cycle').value = '';
+        document.getElementById('product-dosage').value = '';
+        document.getElementById('product-notes').value = '';
+      });
+      
+      // Eventi calendario
+      document.getElementById('prev-month').addEventListener('click', () => {
+        if (currentMonth === 0) {
+          currentMonth = 11;
+          currentYear--;
+        } else {
+          currentMonth--;
+        }
+        renderCalendar();
+      });
+      
+      document.getElementById('next-month').addEventListener('click', () => {
+        if (currentMonth === 11) {
+          currentMonth = 0;
+          currentYear++;
+        } else {
+          currentMonth++;
+        }
+        renderCalendar();
+      });
+      
+      // Tap su step
+      document.addEventListener('click', (e) => {
+        // Gestione step
+        if (e.target.closest('.step-card')) {
+          const card = e.target.closest('.step-card');
+          const stepId = card.getAttribute('data-step');
+          const checkbox = card.querySelector('.step-checkbox');
+          const isChecked = checkbox.classList.contains('checked');
+          
+          checkbox.classList.toggle('checked');
+          if (isChecked) {
+            checkbox.textContent = '';
+            delete completedSteps[stepId];
+          } else {
+            checkbox.textContent = '✓';
+            completedSteps[stepId] = true;
+            showCheckAnimation(checkbox);
+          }
+          
+          updateCompleteButton();
+          updateFabButton();
+          saveData();
+        }
+        
+        // Gestione prodotti
+        if (e.target.closest('.product-card')) {
+          const card = e.target.closest('.product-card');
+          const productId = card.getAttribute('data-product');
+          renderProductModal(productId);
+        }
+        
+        // Pulsante FAB
+        if (e.target.id === 'fab-complete' && currentMode === 'pm' && 
+            NIGHT_ROUTINES[currentNight].steps.every((_, i) => 
+              completedSteps[`${currentMode}-${i+1}`])) {
+          completeNightRoutine();
+        }
+      });
+      
+      // Bottone completa
+      document.getElementById('complete-btn').addEventListener('click', () => {
+        const dateStr = todayDate.toDateString();
+        if (!calendar[dateStr]) {
+          calendar[dateStr] = { am: false, pm: false, night: 0 };
+        }
+
+        if (currentMode === 'am') {
+          // Completa routine mattina
+          calendar[dateStr].am = true;
+          alert('✅ Routine Mattina completata!');
+          showConfetti();
+        } else {
+          // Completa routine sera e avanza ciclo
+          calendar[dateStr].pm = true;
+          calendar[dateStr].night = currentNight;
+          completeNightRoutine();
+        }
+        saveData();
+        calculateStats(calendar);
+        renderCalendar();
+      });
+      
+      // Chiusura modal
+      document.getElementById('close-modal').addEventListener('click', () => {
+        document.getElementById('product-modal').classList.remove('active');
+        document.body.style.overflow = 'auto';
+      });
+      
+      // Navigazione tab
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+
+          btn.classList.add('active');
+          const screen = btn.getAttribute('data-screen');
+          document.getElementById(screen).classList.add('active');
+
+          if (screen === 'products') {
+            renderCustomProducts();
+          }
+        });
+      });
+    });
+    
+    function completeNightRoutine() {
+      // Controlla se è stato usato Retinal (notte 2)
+      const usedRetinal = currentNight === 2 && completedSteps['pm-2'];
+
+      // Mostra conferma con avviso SPF
+      const routine = NIGHT_ROUTINES[currentNight];
+      let message = `✅ Routine Notte ${currentNight} completata!`;
+
+      if (routine.alert) {
+        message += `\n\n${routine.alert}`;
+      }
+
+      alert(message);
+
+      // Se usato Retinal, programma promemoria SPF
+      if (usedRetinal) {
+        scheduleSPFReminder();
+      }
+
+      // Avanza al prossimo ciclo
+      lastCompletedNight = currentNight;
+      currentNight = currentNight % 4 + 1;
+
+      // Resetta step completati per la nuova notte
+      Object.keys(completedSteps).forEach(key => {
+        if (key.startsWith('pm-')) {
+          delete completedSteps[key];
+        }
+      });
+
+      // Salva dati
+      saveData();
+
+      // Aggiorna UI
+      renderNightCycle();
+      renderSteps();
+      renderCalendar();
+
+      // Animazione confetti
+      showConfetti();
+    }
+  </script>
+</body>
+</html>
